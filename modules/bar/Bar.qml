@@ -74,11 +74,26 @@ ColumnLayout {
             popouts.hasCurrent = true;
         }
     }
+    // A touchpad swipe produces many wheel steps; only switch one workspace per
+    // swipe. The swipe counts as over after a short pause with no scrolling.
+    property bool touchpadWsSwipeUsed: false
 
-    function handleWheel(y: real, angleDelta: point): void {
+    Timer {
+        id: touchpadWsSwipeTimer
+        interval: 400
+        onTriggered: root.touchpadWsSwipeUsed = false
+    }
+
+    function handleWheel(y: real, angleDelta: point, isTouchpad: bool): void {
         const ch = childAt(width / 2, y) as EntryWrapper;
         if (ch?.entryId === "workspaces" && Config.bar.scrollActions.workspaces) {
             // Workspace scroll
+            if (isTouchpad) {
+                touchpadWsSwipeTimer.restart();
+                if (touchpadWsSwipeUsed)
+                    return;
+                touchpadWsSwipeUsed = true;
+            }
             const mon = Hypr.monitorFor(screen);
             if (!mon || angleDelta.y === 0)
                 return;
