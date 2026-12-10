@@ -56,7 +56,7 @@ CustomMouseArea {
         if (fullscreen)
             return;
         if (event.x < bar.implicitWidth) {
-            bar.handleWheel(event.y, event.angleDelta);
+            bar.handleWheel(event.y, event.angleDelta, event.pixelDelta.y !== 0);
         }
     }
 
